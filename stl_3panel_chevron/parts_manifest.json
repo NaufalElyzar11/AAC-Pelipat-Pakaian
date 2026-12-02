@@ -1,0 +1,137 @@
+[
+  {
+    "part": "panel_L",
+    "category": "print",
+    "quantity": 1,
+    "bounds_mm": [
+      206.0,
+      250.0,
+      8.0
+    ],
+    "fits_260mm_bed": true,
+    "volume_mm3": 255412.1,
+    "mass_solid_PLA_g": 316.7,
+    "watertight": true,
+    "note": "3-Panel Atas (chevron) left; 1 keping utuh muat bed 26x26 cm; cetak menghadap bawah tanpa support"
+  },
+  {
+    "part": "panel_C",
+    "category": "print",
+    "quantity": 1,
+    "bounds_mm": [
+      202.0,
+      250.0,
+      8.0
+    ],
+    "fits_260mm_bed": true,
+    "volume_mm3": 281580.11,
+    "mass_solid_PLA_g": 349.2,
+    "watertight": true,
+    "note": "3-Panel Atas (chevron) fixed; 1 keping utuh muat bed 26x26 cm; cetak menghadap bawah tanpa support"
+  },
+  {
+    "part": "panel_R",
+    "category": "print",
+    "quantity": 1,
+    "bounds_mm": [
+      206.0,
+      250.0,
+      8.0
+    ],
+    "fits_260mm_bed": true,
+    "volume_mm3": 255412.1,
+    "mass_solid_PLA_g": 316.7,
+    "watertight": true,
+    "note": "3-Panel Atas (chevron) right; 1 keping utuh muat bed 26x26 cm; cetak menghadap bawah tanpa support"
+  },
+  {
+    "part": "hinge_A",
+    "category": "print",
+    "quantity": 4,
+    "bounds_mm": [
+      32.5,
+      11.5,
+      36.0
+    ],
+    "fits_260mm_bed": true,
+    "volume_mm3": 3717.95,
+    "mass_solid_PLA_g": 4.6,
+    "watertight": true,
+    "note": "4 buah; daun +X; engsel pin 4mm lepas-pasang"
+  },
+  {
+    "part": "hinge_B",
+    "category": "print",
+    "quantity": 4,
+    "bounds_mm": [
+      32.5,
+      11.5,
+      36.0
+    ],
+    "fits_260mm_bed": true,
+    "volume_mm3": 3717.95,
+    "mass_solid_PLA_g": 4.6,
+    "watertight": true,
+    "note": "4 buah; daun -X; engsel pin 4mm lepas-pasang"
+  },
+  {
+    "part": "marker_collar",
+    "category": "print",
+    "quantity": 1,
+    "bounds_mm": [
+      46.0,
+      36.0,
+      6.2
+    ],
+    "fits_260mm_bed": true,
+    "volume_mm3": 4416.6,
+    "mass_solid_PLA_g": 5.5,
+    "watertight": true,
+    "note": "1 buah; penanda kerah di tengah atas (2 baut M3)"
+  },
+  {
+    "part": "braille_kiri",
+    "category": "print",
+    "quantity": 1,
+    "bounds_mm": [
+      31.2,
+      13.0,
+      2.35
+    ],
+    "fits_260mm_bed": true,
+    "volume_mm3": 654.71,
+    "mass_solid_PLA_g": 0.8,
+    "watertight": true,
+    "note": "1 buah; label Braille \"KIRI\""
+  },
+  {
+    "part": "braille_kanan",
+    "category": "print",
+    "quantity": 1,
+    "bounds_mm": [
+      37.6,
+      13.0,
+      2.35
+    ],
+    "fits_260mm_bed": true,
+    "volume_mm3": 789.59,
+    "mass_solid_PLA_g": 1.0,
+    "watertight": true,
+    "note": "1 buah; label Braille \"KANAN\""
+  },
+  {
+    "part": "TEST_pin_bores_42_43_44_45",
+    "category": "test",
+    "quantity": 1,
+    "bounds_mm": [
+      92.0,
+      34.0,
+      8.0
+    ],
+    "fits_260mm_bed": true,
+    "volume_mm3": 24520.64,
+    "mass_solid_PLA_g": 30.4,
+    "watertight": true,
+    "note": "Kupon uji lubang pin 4mm (4.2/4.3/4.4/4.5mm)"
+  }
+]

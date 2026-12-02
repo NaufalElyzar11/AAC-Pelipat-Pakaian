@@ -57,6 +57,7 @@ h1{font-size:clamp(22px,2.8vw,32px);font-weight:700;letter-spacing:-.02em;margin
 
 .sliders{display:grid;gap:14px}
 .control{display:grid;gap:8px}
+.control[hidden],.model-switch[hidden],.model-tab[hidden]{display:none}
 .control-line{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .control-line label{font-size:14px;font-weight:600;color:#203448}
 .angle{font-variant-numeric:tabular-nums;font-size:14px;font-weight:700;color:#184f74}
@@ -98,7 +99,7 @@ input[type=range]{width:100%;accent-color:#205f8a;margin:0;min-height:28px;curso
   .shell{padding:12px}
   .heading{margin:4px 0 14px;gap:12px}
   .model-switch{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .model-tab{padding:10px 8px;font-size:12px}
+  .model-tab{padding:8px 8px;font-size:12px;line-height:1.25}
   .viewport{min-height:400px}
   .controls{padding:16px;gap:14px;grid-template-columns:1fr}
   .sliders{grid-template-columns:1fr}
@@ -120,8 +121,10 @@ input[type=range]{width:100%;accent-color:#205f8a;margin:0;min-height:28px;curso
       <h1>Pelipat pakaian aksesibel</h1>
     </div>
     <div id="model-switch" class="model-switch" role="group" aria-label="Pilih versi model 3D">
-      <button id="tab-latest" class="model-tab" type="button" data-model="latest" aria-pressed="true">Model terbaru</button>
-      <button id="tab-revb" class="model-tab" type="button" data-model="rev_b" aria-pressed="false">Desain awal (Rev B)</button>
+      <button id="tab-chevron3" class="model-tab" type="button" data-model="chevron3" aria-pressed="true">3-Panel Unik</button>
+      <button id="tab-polos3" class="model-tab" type="button" data-model="polos3" aria-pressed="false">3-Panel Polos</button>
+      <button id="tab-latest" class="model-tab" type="button" data-model="latest" aria-pressed="false">4-Panel STL</button>
+      <button id="tab-revb" class="model-tab" type="button" data-model="rev_b" aria-pressed="false">Rev B</button>
     </div>
   </header>
 
@@ -171,17 +174,17 @@ input[type=range]{width:100%;accent-color:#205f8a;margin:0;min-height:28px;curso
       <p id="demo-step" class="step" aria-live="polite">Siap. Tekan Mulai / Lanjut, geser sudut panel, atau jalankan demo penuh.</p>
 
       <div class="sliders">
-        <div class="control">
+        <div class="control" id="control-left">
           <div class="control-line"><label for="angle-left">Sayap kiri</label><output class="angle" id="value-left" for="angle-left">0°</output></div>
           <input id="angle-left" type="range" min="0" max="180" step="1" value="0">
           <div class="range-labels"><span>Terbuka</span><span>Terlipat</span></div>
         </div>
-        <div class="control">
+        <div class="control" id="control-right">
           <div class="control-line"><label for="angle-right">Sayap kanan</label><output class="angle" id="value-right" for="angle-right">0°</output></div>
           <input id="angle-right" type="range" min="0" max="180" step="1" value="0">
           <div class="range-labels"><span>Terbuka</span><span>Terlipat</span></div>
         </div>
-        <div class="control">
+        <div class="control" id="control-bottom">
           <div class="control-line"><label for="angle-bottom">Flap bawah</label><output class="angle" id="value-bottom" for="angle-bottom">0°</output></div>
           <input id="angle-bottom" type="range" min="0" max="180" step="1" value="0">
           <div class="range-labels"><span>Terbuka</span><span>Terlipat</span></div>
@@ -209,9 +212,9 @@ input[type=range]{width:100%;accent-color:#205f8a;margin:0;min-height:28px;curso
 
   <div class="limitation">
     <strong>Batas pratinjau</strong>
-    <span>Gerakan mengikuti sumbu engsel mekanis. Papan pelipat pada model terbaru telah disesuaikan ke 630 x 540 mm sesuai dimensi desain terdahulu, sedangkan kotak kontrol dan tutupnya tetap memakai ukuran asli 1:1. Tampilan ini tidak mensimulasikan kain atau kelenturan cetakan.</span>
+    <span>Gerakan mengikuti sumbu engsel mekanis. Versi 3-Panel Atas (Unik Chevron maupun Polos) berukuran 630 x 250 mm sehingga tiap panel (&lt;= 206 x 250 mm) dicetak 1 keping utuh di printer 3D 26 x 26 cm lalu dihubungkan 4 engsel pin 4 mm, sedangkan kotak kontrol tetap memakai ukuran asli 1:1. Tampilan ini tidak mensimulasikan kain atau kelenturan cetakan.</span>
   </div>
-  <p class="footer">Data geometri tertanam dalam berkas ini sehingga pratinjau berjalan tanpa koneksi internet. Berkas STL hasil penyesuaian tersedia di folder stl_terbaru.</p>
+  <p class="footer">Data geometri tertanam dalam berkas ini sehingga pratinjau berjalan tanpa koneksi internet. Berkas STL siap cetak tersedia di folder stl_3panel_chevron, stl_3panel_polos, dan stl_terbaru.</p>
 </main>
 
 <script>
@@ -448,6 +451,9 @@ const BUNDLE = __MODEL_DATA__;
       key,
       meta: data.meta || {},
       pivots: data.pivots || {},
+      activePanels: Array.isArray(data.activePanels) && data.activePanels.length
+        ? data.activePanels
+        : Object.keys(data.pivots || {left:1, right:1, bottom:1}),
       podButtons: data.podButtons || [],
       drawables,
       totalFaces,
@@ -549,18 +555,30 @@ const BUNDLE = __MODEL_DATA__;
     }
   }
 
+  const controlRows = {
+    left: document.getElementById('control-left'),
+    right: document.getElementById('control-right'),
+    bottom: document.getElementById('control-bottom'),
+  };
+  const panelMeta = {
+    left: {short:'Kiri', name:'sayap kiri', action:'ke tengah'},
+    right: {short:'Kanan', name:'sayap kanan', action:'ke tengah'},
+    bottom: {short:'Bawah', name:'flap bawah', action:'ke atas'},
+  };
+
   function updateLabels(){
     let raised = 0;
+    const panels = active.activePanels;
     for(const g of Object.keys(angles)){
       const a = Math.round(angles[g]);
       sliders[g].value = String(a);
       outputs[g].value = a + '°';
       outputs[g].textContent = a + '°';
-      if(a > 2) raised++;
+      if(panels.includes(g) && a > 2) raised++;
     }
     multiNote.hidden = raised < 2;
     statusEl.textContent = raised
-      ? ('Kiri ' + Math.round(angles.left) + '° · Kanan ' + Math.round(angles.right) + '° · Bawah ' + Math.round(angles.bottom) + '°')
+      ? panels.map(g => panelMeta[g].short + ' ' + Math.round(angles[g]) + '°').join(' · ')
       : 'Semua panel terbuka';
     requestDraw();
   }
@@ -568,7 +586,7 @@ const BUNDLE = __MODEL_DATA__;
   // Animation engine shared by Demo and Pod Kontrol step buttons
   let animToken = 0;
   let demoRunning = false;
-  let podStep = 0; // 0 = siap, 1 = kiri, 2 = kanan, 3 = bawah
+  let podStep = 0;
 
   function stopAnim(message){
     animToken++;
@@ -614,23 +632,19 @@ const BUNDLE = __MODEL_DATA__;
     requestAnimationFrame(tick);
   }
 
-  const fullDemoSeq = [
-    {group:'left', from:0, to:180, ms:1400, label:'1/3 · Melipat sayap kiri ke tengah.'},
-    {group:'left', from:180, to:180, ms:400, label:'1/3 · Sayap kiri terlipat. Membuka kembali.'},
-    {group:'left', from:180, to:0, ms:1400, label:'1/3 · Membuka kembali sayap kiri.'},
-    {group:'right', from:0, to:180, ms:1400, label:'2/3 · Melipat sayap kanan ke tengah.'},
-    {group:'right', from:180, to:180, ms:400, label:'2/3 · Sayap kanan terlipat. Membuka kembali.'},
-    {group:'right', from:180, to:0, ms:1400, label:'2/3 · Membuka kembali sayap kanan.'},
-    {group:'bottom', from:0, to:180, ms:1400, label:'3/3 · Melipat flap bawah ke atas.'},
-    {group:'bottom', from:180, to:180, ms:400, label:'3/3 · Flap bawah terlipat. Membuka kembali.'},
-    {group:'bottom', from:180, to:0, ms:1400, label:'3/3 · Membuka kembali flap bawah.'},
-  ];
-
-  const stepMeta = {
-    1: {group:'left', name:'sayap kiri', done:'Langkah 1/3 selesai (sayap kiri). Tekan Mulai / Lanjut untuk sayap kanan.'},
-    2: {group:'right', name:'sayap kanan', done:'Langkah 2/3 selesai (sayap kanan). Tekan Mulai / Lanjut untuk flap bawah.'},
-    3: {group:'bottom', name:'flap bawah', done:'Langkah 3/3 selesai (flap bawah). Pakaian terlipat; tekan Mulai / Lanjut untuk siklus baru atau Ulang.'},
-  };
+  function buildFullDemoSeq(){
+    const panels = active.activePanels;
+    const total = panels.length;
+    const seq = [];
+    panels.forEach((g, idx) => {
+      const m = panelMeta[g];
+      const n = idx + 1;
+      seq.push({group:g, from:0, to:180, ms:1400, label:n + '/' + total + ' · Melipat ' + m.name + ' ' + m.action + '.'});
+      seq.push({group:g, from:180, to:180, ms:400, label:n + '/' + total + ' · ' + m.name.charAt(0).toUpperCase() + m.name.slice(1) + ' terlipat. Membuka kembali.'});
+      seq.push({group:g, from:180, to:0, ms:1400, label:n + '/' + total + ' · Membuka kembali ' + m.name + '.'});
+    });
+    return seq;
+  }
 
   function pulsePodButton(action){
     buttonPress[action] = 1;
@@ -645,25 +659,33 @@ const BUNDLE = __MODEL_DATA__;
   }
 
   function executePodStep(stepNum){
-    const meta = stepMeta[stepNum];
-    if(!meta){
-      stopAnim('Posisi awal (langkah 0/3). Semua panel terbuka.');
+    const panels = active.activePanels;
+    const total = panels.length;
+    if(stepNum < 1 || stepNum > total){
+      stopAnim('Posisi awal (langkah 0/' + total + '). Semua panel terbuka.');
       for(const g of Object.keys(angles)) angles[g] = 0;
       updateLabels();
       return;
     }
+    const g = panels[stepNum - 1];
+    const m = panelMeta[g];
+    const nextGroup = stepNum < total ? panelMeta[panels[stepNum]].name : null;
+    const doneText = nextGroup
+      ? ('Langkah ' + stepNum + '/' + total + ' selesai (' + m.name + '). Tekan Mulai / Lanjut untuk ' + nextGroup + '.')
+      : ('Langkah ' + stepNum + '/' + total + ' selesai (' + m.name + '). Pakaian terlipat; tekan Mulai / Lanjut untuk siklus baru atau Ulang.');
     const seq = [
-      {group:meta.group, from:0, to:180, ms:1150, label:'Langkah ' + stepNum + '/3 · Melipat ' + meta.name + '.'},
-      {group:meta.group, from:180, to:180, ms:350, label:'Langkah ' + stepNum + '/3 · ' + meta.name.charAt(0).toUpperCase() + meta.name.slice(1) + ' terlipat.'},
-      {group:meta.group, from:180, to:0, ms:1150, label:'Langkah ' + stepNum + '/3 · Membuka kembali ' + meta.name + '.'},
+      {group:g, from:0, to:180, ms:1150, label:'Langkah ' + stepNum + '/' + total + ' · Melipat ' + m.name + '.'},
+      {group:g, from:180, to:180, ms:350, label:'Langkah ' + stepNum + '/' + total + ' · ' + m.name.charAt(0).toUpperCase() + m.name.slice(1) + ' terlipat.'},
+      {group:g, from:180, to:0, ms:1150, label:'Langkah ' + stepNum + '/' + total + ' · Membuka kembali ' + m.name + '.'},
     ];
-    runSequence(seq, meta.done, false);
+    runSequence(seq, doneText, false);
   }
 
   function triggerPodAction(action){
     pulsePodButton(action);
+    const total = active.activePanels.length;
     if(action === 'next'){
-      podStep = podStep >= 3 ? 1 : podStep + 1;
+      podStep = podStep >= total ? 1 : podStep + 1;
       executePodStep(podStep);
     } else if(action === 'back'){
       podStep = Math.max(0, podStep - 1);
@@ -692,7 +714,10 @@ const BUNDLE = __MODEL_DATA__;
     for(const btn of tabButtons){
       btn.setAttribute('aria-pressed', String(btn.dataset.model === key));
     }
-    const titleText = active.meta.viewTitle || (key === 'latest' ? 'Model terbaru · papan 630 x 540 mm · kotak kontrol 1:1' : 'Desain awal (Rev B) · satuan milimeter');
+    for(const g of Object.keys(controlRows)){
+      if(controlRows[g]) controlRows[g].hidden = !active.activePanels.includes(g);
+    }
+    const titleText = active.meta.viewTitle || 'Pratinjau mekanisme · satuan milimeter';
     viewTitleEl.textContent = titleText;
     dimTagEl.textContent = active.meta.dimTag || '630 x 540 mm';
     countsEl.textContent = active.drawables.length + ' komponen · ' + new Intl.NumberFormat('id-ID', {notation:'compact', maximumFractionDigits:0}).format(active.totalFaces) + ' segitiga';
@@ -716,8 +741,8 @@ const BUNDLE = __MODEL_DATA__;
     if(demoRunning){
       stopAnim('Demo dihentikan. Sudut dapat diatur manual.');
     } else {
-      podStep = 3;
-      runSequence(fullDemoSeq, 'Urutan demo selesai. Semua panel kembali terbuka.', true);
+      podStep = active.activePanels.length;
+      runSequence(buildFullDemoSeq(), 'Urutan demo selesai. Semua panel kembali terbuka.', true);
     }
   });
 

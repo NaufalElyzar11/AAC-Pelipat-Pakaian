@@ -339,15 +339,22 @@ def main():
         },
     }
 
-    # Load existing Rev B preview data so both models are available in the web viewer
+    # Load all available models: 3-Panel Top-Only (Chevron & Polos), 4-Panel Latest STL, and Rev B
     revb_json_path = OUT_DIR / 'source' / 'model_preview_data.json'
-    models_dict = {'latest': latest_model}
+    chevron3_json_path = ROOT / 'output' / 'cad_3panel_chevron' / 'source' / 'model_3panel_chevron_preview_data.json'
+    polos3_json_path = ROOT / 'output' / 'cad_3panel_polos' / 'source' / 'model_3panel_polos_preview_data.json'
+    models_dict = {}
+    if chevron3_json_path.exists():
+        models_dict['chevron3'] = json.loads(chevron3_json_path.read_text(encoding='utf-8'))
+    if polos3_json_path.exists():
+        models_dict['polos3'] = json.loads(polos3_json_path.read_text(encoding='utf-8'))
+    models_dict['latest'] = latest_model
     if revb_json_path.exists():
         revb_raw = json.loads(revb_json_path.read_text(encoding='utf-8'))
         models_dict['rev_b'] = compact_revb_model(revb_raw)
 
     bundle = {
-        'defaultModel': 'latest',
+        'defaultModel': 'chevron3' if 'chevron3' in models_dict else 'latest',
         'models': models_dict,
     }
 
@@ -357,6 +364,12 @@ def main():
 
     (WEB_DIR / 'index.html').write_text(html, encoding='utf-8')
     (OUT_DIR / 'COBA_MEKANISME.html').write_text(html, encoding='utf-8')
+    for extra_dir, fname in [
+        (ROOT / 'output' / 'cad_3panel_chevron', 'COBA_MEKANISME_3PANEL.html'),
+        (ROOT / 'output' / 'cad_3panel_polos', 'COBA_MEKANISME_3PANEL_POLOS.html'),
+    ]:
+        if extra_dir.exists():
+            (extra_dir / fname).write_text(html, encoding='utf-8')
 
     for target_root in [WEB_DIR, OUT_DIR]:
         (target_root / 'source' / 'model_terbaru_preview_data.json').write_text(
